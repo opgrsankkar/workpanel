@@ -1,5 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import Editor from '@monaco-editor/react';
+import { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from 'react';
 import {
   isFileSystemAccessSupported,
   getNotesFolder,
@@ -11,6 +10,8 @@ import {
   deleteNote,
 } from '../../utils/fileSystem';
 import { usePrefersDarkMode } from '../../hooks/usePrefersDarkMode';
+
+const Editor = lazy(() => import('./LocalMonaco'));
 
 type NoteFile = { name: string; handle: FileSystemFileHandle; lastModified?: number };
 
@@ -639,26 +640,28 @@ export function MonacoPanel({ editorRef }: MonacoPanelProps) {
       {/* Editor */}
       <div className="flex-1">
         {activeNote ? (
-          <Editor
-            height="100%"
-            defaultLanguage="markdown"
-            theme={prefersDarkMode ? 'vs-dark' : 'vs'}
-            value={content}
-            onChange={handleContentChange}
-            onMount={handleEditorMount}
-            options={{
-              minimap: { enabled: false },
-              fontSize: 14,
-              fontFamily: "'JetBrains Mono', monospace",
-              wordWrap: 'on',
-              lineNumbers: 'on',
-              folding: false,
-              glyphMargin: false,
-              lineDecorationsWidth: 8,
-              lineNumbersMinChars: 3,
-              padding: { top: 16, bottom: 16 },
-            }}
-          />
+          <Suspense fallback={<div>Loading editor…</div>}>
+            <Editor
+              height="100%"
+              defaultLanguage="markdown"
+              theme={prefersDarkMode ? 'vs-dark' : 'vs'}
+              value={content}
+              onChange={handleContentChange}
+              onMount={handleEditorMount}
+              options={{
+                minimap: { enabled: false },
+                fontSize: 14,
+                fontFamily: "'JetBrains Mono', monospace",
+                wordWrap: 'on',
+                lineNumbers: 'on',
+                folding: false,
+                glyphMargin: false,
+                lineDecorationsWidth: 8,
+                lineNumbersMinChars: 3,
+                padding: { top: 16, bottom: 16 },
+              }}
+            />
+          </Suspense>
         ) : (
           <div className="h-full flex items-center justify-center text-slate-500">
             {notes.length === 0
