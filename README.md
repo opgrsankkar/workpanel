@@ -27,6 +27,7 @@ Disclaimer: About 90% of the code at this stage of the commit is AI-generated.
 ## Setup
 
 ### Prerequisites
+- Node.js 22.12 or newer (or Node.js 20.19+ on the 20.x line)
 
 - A Todoist account and API key
 - All features run entirely in the browser.
@@ -74,7 +75,7 @@ Use this checklist when validating layout behavior changes:
 ### Building for Production
 
 ```bash
-cd frontend
+npm ci
 npm run build
 ```
 
